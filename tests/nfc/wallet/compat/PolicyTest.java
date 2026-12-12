@@ -15,6 +15,18 @@ public final class PolicyTest {
         assert !NfcPolicy.supportedNfcDevice("another-phone", 36);
         assert !NfcPolicy.supportedNfcDevice("PJE110", 35);
         assert !NfcPolicy.supportedNfcDevice("PJD110", 35);
+        assert WalletUiProfile.V551053.version == 551053 && "iv.i".equals(WalletUiProfile.V551053.owner);
+        assert WalletUiProfile.V551053.supportsDevice("PJE110", 36);
+        assert WalletUiProfile.V553003.version == 553003 && "eu.i".equals(WalletUiProfile.V553003.owner);
+        assert WalletUiProfile.V553003.supportsDevice("PJD110", 37);
+        assert !WalletUiProfile.V553003.supportsDevice("PJD110", 36);
+        assert !WalletUiProfile.V553003.supportsDevice("PJD110", 38);
+        assert !WalletUiProfile.V553003.supportsDevice("PJE110", 37);
+        assert CompatPolicy.usePlatformEseCheck(false, true, true, true);
+        assert !CompatPolicy.usePlatformEseCheck(true, true, true, true);
+        assert !CompatPolicy.usePlatformEseCheck(false, false, true, true);
+        assert !CompatPolicy.usePlatformEseCheck(false, true, false, true);
+        assert !CompatPolicy.usePlatformEseCheck(false, true, true, false);
         // Warranty scope must stay PJE110-only until PJD110 is verified separately.
         assert WarrantyPolicy.supportedDevice("PJE110", 36);
         assert !WarrantyPolicy.supportedDevice("PJD110", 36);

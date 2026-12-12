@@ -4,7 +4,7 @@
 
 本项目通过钱包兼容模块，帮助在类原生 Android 上安装的原版国内钱包使用手机内置 eSE 交通卡。当前已适配 **一加 Ace 3（PJE110）/ AlphaDroid 4.7 / Android 16**，使用原版一加／OPPO 钱包完成深圳地铁交通卡刷卡。
 
-当前版本 **0.6.2**，包名 **`nfc.wallet.compat`**，使用 **libxposed API 102**。这是针对特定手机与系统组合的兼容项目，不是通用 NFC 修复包，也不是一加、OPPO、支付宝或交通卡发行方的官方项目。
+当前源码版本 **0.6.3**，包名 **`nfc.wallet.compat`**，使用 **libxposed API 102**。这是针对特定手机与系统组合的兼容项目，不是通用 NFC 修复包，也不是一加、OPPO、支付宝或交通卡发行方的官方项目。
 
 **刷交通卡请将默认 NFC 付款应用设为“钱包”，并且只启用一个钱包兼容模块。**
 
@@ -25,15 +25,21 @@
 
 | 项目 | 当前适配范围 |
 | --- | --- |
-| 手机 | 一加 Ace 3，型号 `PJE110` |
-| 系统 | 已检查的 AlphaDroid 4.7 / Android 16 环境 |
+| 手机 | 一加 Ace 3（`PJE110`）、一加 12（`PJD110`） |
+| 系统 | Ace 3：AlphaDroid 4.7 / Android 16；一加 12：LineageOS 23.2 / Android 16。Android 17 的新增界面适配待实机验证 |
 | 框架 | 支持 **现代 libxposed API 102** 的 LSPosed；验证环境为 2.2.1（7912） |
-| 钱包 | 原版 `com.finshell.wallet` 5.51.5（versionCode `551053`）；UI 兼容限定此版本 |
+| 钱包 | 原版 `com.finshell.wallet` 5.51.5（`551053`）；5.53.0（`553003`）的新增界面适配仅限 `PJD110` / Android 17（API 37） |
 | 硬件 | NFC 和内置 eSE；模块限定终端 `eSE1` |
 
 手机需要已具备正常工作的 Root、注入环境和兼容的 LSPosed。本项目不包含刷机或安装 Root 框架教程。
 
-APK 的最低 Android 版本为 9，但 NFC 路由适配代码只在 `PJE110`、Android API 36 及以上尝试安装，且仍会校验系统接口。**这不代表其他机型、Android 版本或未来系统更新已经适配。**
+APK 的最低 Android 版本为 9，但 NFC 路由适配代码只在 `PJE110` 或 `PJD110`、Android API 36 及以上尝试安装，且仍会校验系统接口。**这不代表其他机型、Android 版本或未来系统更新已经适配。**
+
+### 一加 12 / Android 17 的乘车页
+
+0.6.3 针对钱包 5.53.0 反复提示设置默认付款应用的问题，区分系统默认付款服务和厂商的 eSE 选择。仅在厂商设置缺失、NFC 已开启、设备具备 eSE 且系统确认钱包为默认付款服务时，才使用系统结果。模块不会替用户更改默认钱包。
+
+需要更改默认应用时，钱包内原先会引发系统设置闪退的付款设置入口改为打开“默认应用”，若无法打开则尝试 NFC 设置。此改动不涉及账号中心、官方保修或卡片路由。更新模块后请重启，重新进入“乘车”验证；界面正常不等于实测过闸成功。
 
 ## 安装与使用
 
@@ -164,9 +170,9 @@ $java = 'C:\Java\jdk-17\bin'
   -SigningKey 'C:\Signing\nfc-wallet-compat.p12' `
   -PasswordFile 'C:\Signing\store-password.txt' `
   -KeyAlias 'nfc-wallet-compat' `
-  -OutputApk '.\nfc-wallet-compat-0.6.2.apk'
+  -OutputApk '.\nfc-wallet-compat-0.6.3.apk'
 
-python .\verify-apk.py .\nfc-wallet-compat-0.6.2.apk
+python .\verify-apk.py .\nfc-wallet-compat-0.6.3.apk
 ```
 
 推送代码时，GitHub Actions 运行测试并生成未签名 APK、源提交号和 SHA-256。构建任务不接触签名密钥、设备或个人 IMEI。

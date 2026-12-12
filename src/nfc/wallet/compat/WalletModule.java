@@ -16,7 +16,7 @@ public final class WalletModule extends XposedModule {
     private interface Installer { void install() throws Throwable; }
 
     @Override public void onModuleLoaded(ModuleLoadedParam param) {
-        log(Log.INFO, "NfcWalletCompat", "0.6.2 loaded; API=" + getApiVersion()
+        log(Log.INFO, "NfcWalletCompat", "0.6.3 loaded; API=" + getApiVersion()
                 + "; process=" + param.getProcessName());
     }
 

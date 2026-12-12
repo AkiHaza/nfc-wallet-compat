@@ -1,13 +1,33 @@
 package nfc.wallet.compat;
 
+import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.ContentResolver;
 import android.content.Context;
+import android.content.Intent;
 import android.nfc.NfcAdapter;
+import android.provider.Settings;
+import java.util.function.Consumer;
 
 /* JADX INFO: loaded from: classes.dex */
 final class PlatformNfc {
     PlatformNfc() {
+    }
+
+    static boolean openWalletSettings(Context context) {
+        return openWalletSettings(action -> context.startActivity(new Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));
+    }
+
+    static boolean openWalletSettings(Consumer<String> launch) {
+        for (String action : new String[]{Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS, Settings.ACTION_NFC_SETTINGS}) {
+            try {
+                launch.accept(action);
+                return true;
+            } catch (ActivityNotFoundException | SecurityException unavailable) {
+                // Do not retry the broken NFC_PAYMENT_SETTINGS activity.
+            }
+        }
+        return false;
     }
 
     static boolean walletIsDefault(Context context) throws ReflectiveOperationException {

@@ -1,15 +1,21 @@
 package nfc.wallet.compat;
 
+import android.content.Context;
+import android.provider.Settings;
 import io.github.libxposed.api.XposedInterface;
 import java.lang.reflect.Executable;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 public final class HookFlowTest {
     private static void voidTarget() {}
     private static boolean booleanTarget(Object ignored) { return false; }
+    public static boolean N(Context context) { return false; }
+    public static void i0(Context context) {}
+    public boolean instanceMethod(Context context) { return false; }
     private interface Invocation { Object run() throws Throwable; }
 
     static final class Chain implements XposedInterface.Chain {
@@ -65,14 +71,42 @@ public final class HookFlowTest {
         Chain normal = new Chain(voidMethod, token, null);
         assert WalletHooks.powerHint(api, normal) == token && normal.calls == 1;
 
-        Chain supported = new Chain(boolMethod, true, null, (Object) null);
-        assert Boolean.TRUE.equals(WalletHooks.nfcCapability(api, supported)) && supported.calls == 1;
-        Chain noContext = new Chain(boolMethod, false, null, (Object) null);
-        assert Boolean.FALSE.equals(WalletHooks.nfcCapability(api, noContext)) && noContext.calls == 1;
-        Throwable uiError = new SecurityException("original UI failure");
-        Chain failedUi = new Chain(boolMethod, null, uiError, (Object) null);
-        expectSame(uiError, () -> WalletHooks.nfcCapability(api, failedUi));
-        assert failedUi.calls == 1;
+        for (WalletUiProfile profile : WalletUiProfile.values()) {
+            Chain supported = new Chain(boolMethod, true, null, (Object) null);
+            assert Boolean.TRUE.equals(WalletHooks.nfcCapability(api, supported, profile)) && supported.calls == 1;
+            Chain noContext = new Chain(boolMethod, false, null, (Object) null);
+            assert Boolean.FALSE.equals(WalletHooks.nfcCapability(api, noContext, profile)) && noContext.calls == 1;
+            Throwable uiError = new SecurityException("original UI failure");
+            Chain failedUi = new Chain(boolMethod, null, uiError, (Object) null);
+            expectSame(uiError, () -> WalletHooks.nfcCapability(api, failedUi, profile));
+            assert failedUi.calls == 1;
+        }
+        assert WalletUiProfile.contextMethod(HookFlowTest.class, "N", boolean.class) != null;
+        Method settings = WalletUiProfile.contextMethod(HookFlowTest.class, "i0", void.class);
+        for (String wrong : List.of("i0", "instanceMethod", "booleanTarget")) {
+            try {
+                WalletUiProfile.contextMethod(HookFlowTest.class, wrong, boolean.class);
+                throw new AssertionError("Accepted wrong signature: " + wrong);
+            } catch (NoSuchMethodException expected) { }
+        }
+        Chain unknownSettings = new Chain(settings, null, unrelated, (Object) null);
+        expectSame(unrelated, () -> WalletHooks.paymentSettings(api, unknownSettings));
+        assert unknownSettings.calls == 1;
+        List<String> actions = new ArrayList<>();
+        assert PlatformNfc.openWalletSettings(actions::add);
+        assert actions.equals(List.of(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS));
+        actions.clear();
+        assert PlatformNfc.openWalletSettings(action -> {
+            actions.add(action);
+            if (actions.size() == 1) throw new SecurityException("default apps unavailable");
+        });
+        assert actions.equals(List.of(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS, Settings.ACTION_NFC_SETTINGS));
+        actions.clear();
+        assert !PlatformNfc.openWalletSettings(action -> {
+            actions.add(action);
+            throw new SecurityException("no handler");
+        });
+        assert actions.size() == 2 && !actions.contains(Settings.ACTION_NFC_PAYMENT_SETTINGS);
 
         Chain seNormal = new Chain(voidMethod, token, null);
         assert SeAccessCompat.access(api, null, seNormal) == token && seNormal.calls == 1;

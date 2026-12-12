@@ -12,7 +12,7 @@ final class CompatPolicy {
         return (th instanceof NoSuchMethodError) && cls == Void.TYPE && (message = th.getMessage()) != null && message.contains("startBackgroundRunning(Landroid/content/Context;ILcom/oplus/osense/task/BgRunningCallback;)V") && message.contains("Lcom/oplus/osense/OsenseResEventClient;");
     }
 
-    static boolean usePlatformEseCheck(boolean z, boolean z2, boolean z3, boolean z4) {
-        return !z && z2 && z3 && z4;
+    static boolean usePlatformEseCheck(boolean vendorSelectionPresent, boolean hasEse, boolean nfcEnabled, boolean walletDefault) {
+        return !vendorSelectionPresent && hasEse && nfcEnabled && walletDefault;
     }
 }
