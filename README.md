@@ -39,13 +39,14 @@ APK 的最低 Android 版本为 9，但 NFC 路由适配代码只在 `PJE110`、
 
 1. 安装上述账号中心和钱包原版 APK，自行完成账号登录。不要向他人提供密码或验证码。
 2. 安装本项目 APK，打开 LSPosed，启用 **NFC Wallet Compat**。
-3. 核对固定作用域，只有以下三项：
+3. 核对固定作用域，只有以下四项：
 
    | 应用 | 包名 |
    | --- | --- |
    | 钱包 | `com.finshell.wallet` |
    | NFC Service | `com.android.nfc` |
    | SecureElementApplication | `com.android.se` |
+   | 账号中心 | `com.oplus.account` |
 
 4. 停用旧 **Wallet Alpha Compat** 以及其他同时修改钱包交通卡路由的兼容模块。
 5. **整机重启。** 本模块没有热重载功能，更新、停用或切换模块后也需要重启。
@@ -117,7 +118,7 @@ adb shell "su -c 'cmd appops set com.finshell.wallet READ_DEVICE_IDENTIFIERS def
 
 ## 更新、迁移与回退
 
-- 从旧包 `io.github.knox.walletalphacompat.test` 迁移时，新包属于独立应用：安装新模块、停用旧模块、核对三个作用域，再重启。无需清除钱包或账号数据。
+- 从旧包 `io.github.knox.walletalphacompat.test` 迁移时，新包属于独立应用：安装新模块、停用旧模块、核对四个作用域，再重启。无需清除钱包或账号数据。
 - 后续更新使用相同包名及相同签名、递增 versionCode 覆盖安装，再重启。
 - 如果新版出现问题，在 LSPosed 停用新版，恢复原来可用版本的作用域，再重启。不要同时启用两版。
 - 自行编译的 APK 使用自己的签名，不能直接覆盖其他签名的安装包。切换签名前先处理模块安装状态；无需卸载钱包或清除交通卡。
