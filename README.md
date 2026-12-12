@@ -169,7 +169,11 @@ $java = 'C:\Java\jdk-17\bin'
 python .\verify-apk.py .\nfc-wallet-compat-0.6.2.apk
 ```
 
-GitHub Actions 会在推送后运行检查并生成未签名 APK，产物包含源提交号及 SHA-256。下载构建产物后需要签名才能安装。构建任务不接触设备或个人 IMEI，发布签名私钥不上传 GitHub。
+推送代码时，GitHub Actions 运行测试并生成未签名 APK、源提交号和 SHA-256。构建任务不接触签名密钥、设备或个人 IMEI。
+
+在 `AkiHaza/nfc-wallet-compat` 中，仓库所有者可在 **Actions → Build module → Run workflow** 选择 `pjd110-support`。测试和构建通过后，独立的签名任务使用 `apk-signing` 环境中的 `AKIAPP_JKS_BASE64` 和 `AKIAPP_PASSWORD` 签名，并核对 AkiAPP 证书指纹。从 `nfc-wallet-compat-signed-<提交号>` 下载 `nfc-wallet-compat-signed.apk`、校验值及源提交号。此签名与上游发布签名不同，不能直接覆盖上游版本。
+
+签名环境仅允许 `pjd110-support` 分支使用。密钥库及密码仅保存在本地和 GitHub 环境 Secrets 中，请勿提交到仓库。合并工作流变更前请审查其对签名环境的访问。
 
 也可以使用 `build.ps1 -Unsigned -AndroidSdk $sdk -JavaBin $java -OutputApk '.\nfc-wallet-compat-unsigned.apk'` 构建未签名包。
 
